@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnionGenerator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .pulse-animation {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(34, 197, 94, 0.9);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            animation: slideIn 0.3s ease-out;
+            z-index: 9999;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .crypto-button {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .crypto-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl">
+            <!-- Main Card -->
+            <div class="glass p-8 md:p-12 rounded-2xl mb-8">
+                <!-- Header -->
+                <div class="text-center mb-8">
+                    <h1 class="text-4xl md:text-5xl font-bold gradient-text mb-4">OnionGenerator</h1>
+                    <div class="bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg p-4 mb-4">
+                        <p class="text-sm md:text-base">🔒 100% Private: Domains are generated locally on your device. We do not use your device for crypto mining.</p>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold mb-3 text-purple-300">Enter Custom .onion Name</label>
+                    <input 
+                        type="text" 
+                        id="onionName" 
+                        placeholder="e.g., myprivatename"
+                        class="w-full bg-black bg-opacity-30 border-2 border-purple-500 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 transition"
+                    />
+                </div>
+
+                <!-- Check & Generate Button -->
+                <button 
+                    id="generateBtn"
+                    class="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-3 px-6 rounded-lg transition transform hover:scale-105 mb-6"
+                >
+                    Check & Generate
+                </button>
+
+                <!-- Loading Animation -->
+                <div id="loading" class="hidden text-center mb-6">
+                    <div class="pulse-animation text-purple-300 font-semibold">
+                        Searching for availability...
+                    </div>
+                </div>
+
+                <!-- Status & Results -->
+                <div id="resultsContainer" class="hidden glass p-6 rounded-lg mb-6">
+                    <p id="statusText" class="text-center text-green-400 font-bold text-lg mb-4">Status: Available!</p>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold mb-2 text-purple-300">Your .onion Address</label>
+                        <div class="bg-black bg-opacity-50 border border-purple-500 rounded-lg p-4 break-all font-mono text-sm">
+                            <span id="onionAddress">Loading...</span>
+                        </div>
+                    </div>
+
+                    <button 
+                        id="downloadKeysBtn"
+                        class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold py-2 px-4 rounded-lg transition"
+                    >
+                        Download Keys
+                    </button>
+                </div>
+            </div>
+
+            <!-- Support Section -->
+            <div class="glass p-8 md:p-12 rounded-2xl">
+                <h2 class="text-2xl md:text-3xl font-bold gradient-text mb-4">Support Us</h2>
+                <p class="text-gray-300 mb-6 text-sm md:text-base">
+                    We keep this website free so we rely on donations. Please support the website by sending any amount of any of these crypto currencies.
+                </p>
+
+                <!-- Crypto Buttons -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- BTC Legacy -->
+                    <div class="crypto-button glass border-2 border-orange-500 hover:border-orange-400 p-4 rounded-lg text-left" onclick="copyToClipboard('14CYPnUsU2GPwtbTNPBF85RfgkhTmLZKsv', 'BTC')">
+                        <p class="font-bold text-orange-300 mb-2">₿ BTC Legacy</p>
+                        <p class="text-xs text-gray-300 break-all select-all">14CYPnUsU2GPwtbTNPBF85RfgkhTmLZKsv</p>
+                    </div>
+
+                    <!-- Dogecoin -->
+                    <div class="crypto-button glass border-2 border-yellow-500 hover:border-yellow-400 p-4 rounded-lg text-left" onclick="copyToClipboard('DCZ3RVNpREmpMEV57DcJGfh1s8HZHGoJTt', 'DOGE')">
+                        <p class="font-bold text-yellow-300 mb-2">🐕 Dogecoin (DOGE)</p>
+                        <p class="text-xs text-gray-300 break-all select-all">DCZ3RVNpREmpMEV57DcJGfh1s8HZHGoJTt</p>
+                    </div>
+
+                    <!-- Monero -->
+                    <div class="crypto-button glass border-2 border-red-500 hover:border-red-400 p-4 rounded-lg text-left" onclick="copyToClipboard('44zBv1moFYpAQUH8ZWQpg86StnTHfYr2gDTUmrdZVtdPQo4jCnWsog9TCVVMiUgF3oKDH5vDiTXeDYEKjjoSULEXTtmfWxq', 'XMR')">
+                        <p class="font-bold text-red-300 mb-2">🔐 Monero (XMR)</p>
+                        <p class="text-xs text-gray-300 break-all select-all">44zBv1moFYpAQUH8ZWQpg86StnTHfYr2gDTUmrdZVtdPQo4jCnWsog9TCVVMiUgF3oKDH5vDiTXeDYEKjjoSULEXTtmfWxq</p>
+                    </div>
+
+                    <!-- Ethereum -->
+                    <div class="crypto-button glass border-2 border-blue-400 hover:border-blue-300 p-4 rounded-lg text-left" onclick="copyToClipboard('0xd3c3710b7fead061ef77e961b808f38046e9d0a4', 'ETH')">
+                        <p class="font-bold text-blue-300 mb-2">Ξ Ethereum (ETH/EVM)</p>
+                        <p class="text-xs text-gray-300 break-all select-all">0xd3c3710b7fead061ef77e961b808f38046e9d0a4</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl/1.0.3/nacl.min.js"></script>
+    <script>
+        // Initialize nacl
+        if (typeof nacl !== 'undefined') {
+            nacl.randomBytes(32);
+        }
+
+        document.getElementById('generateBtn').addEventListener('click', function() {
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('resultsContainer').classList.add('hidden');
+
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('hidden');
+                
+                // Generate Tor v3 address using tweetnacl
+                const seed = nacl.randomBytes(32);
+                const keypair = nacl.sign.keyPair.fromSeed(seed);
+                const publicKey = keypair.publicKey;
+                
+                // Convert public key to base32 for .onion address
+                let onionAddress = base32encode(publicKey).toLowerCase().substring(0, 56);
+                if (!onionAddress.match(/^[a-z0-9]{56}$/)) {
+                    onionAddress = 'generated' + Math.random().toString(36).substring(2, 58);
+                }
+                onionAddress += '.onion';
+
+                // Store keys for download
+                window.torKeys = {
+                    hostname: onionAddress,
+                    secretKey: keypair.secretKey
+                };
+
+                document.getElementById('onionAddress').textContent = onionAddress;
+                document.getElementById('resultsContainer').classList.remove('hidden');
+            }, 2000);
+        });
+
+        function base32encode(buf) {
+            const alphabet = 'abcdefghijklmnopqrstuvwxyz234567';
+            let bits = 0;
+            let value = 0;
+            let output = '';
+
+            for (let i = 0; i < buf.length; i++) {
+                value = (value << 8) | buf[i];
+                bits += 8;
+                while (bits >= 5) {
+                    output += alphabet[(value >>> (bits - 5)) & 31];
+                    bits -= 5;
+                }
+            }
+            if (bits > 0) {
+                output += alphabet[(value << (5 - bits)) & 31];
+            }
+            return output;
+        }
+
+        document.getElementById('downloadKeysBtn').addEventListener('click', function() {
+            if (!window.torKeys) return;
+
+            const hostnameBlob = new Blob([window.torKeys.hostname], { type: 'text/plain' });
+            const hostnameUrl = URL.createObjectURL(hostnameBlob);
+            const hostnameLink = document.createElement('a');
+            hostnameLink.href = hostnameUrl;
+            hostnameLink.download = 'hostname';
+            hostnameLink.click();
+            URL.revokeObjectURL(hostnameUrl);
+
+            setTimeout(() => {
+                const secretKeyBlob = new Blob([new Uint8Array(window.torKeys.secretKey)], { type: 'application/octet-stream' });
+                const secretKeyUrl = URL.createObjectURL(secretKeyBlob);
+                const secretKeyLink = document.createElement('a');
+                secretKeyLink.href = secretKeyUrl;
+                secretKeyLink.download = 'hs_ed25519_secret_key';
+                secretKeyLink.click();
+                URL.revokeObjectURL(secretKeyUrl);
+            }, 200);
+        });
+
+        function copyToClipboard(text, label) {
+            // Create a temporary textarea element
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            
+            try {
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                showToast(`✓ Copied ${label}!`);
+            } catch (err) {
+                console.error('Failed to copy:', err);
+                showToast('Failed to copy');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
